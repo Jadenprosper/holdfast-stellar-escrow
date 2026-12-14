@@ -1,0 +1,11 @@
+{
+  "network": "Stellar testnet",
+  "seller": "GACKWFCYQMAXRYVWD6WCPWU5V2XLNW2IFKZN6KQRTT4CI66EOFAK352N",
+  "buyer": "GAEWB76JH6Y3WG7LUBOUQLXNH25QWPA25KW7IK3YUHP3ANCSAS6F6L7S",
+  "amount_xlm": "25",
+  "escrow_lock_tx": "d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f",
+  "claimable_balance_id": "00000000a8418ca5efd2e08e0b44456feae8f3a85e369dbbf4bbe38976c2a98123797fb4",
+  "explorer_lock": "https://stellar.expert/explorer/testnet/tx/d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f",
+  "explorer_release": "https://stellar.expert/explorer/testnet/tx/dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1",
+  "release_tx": "dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1"
+}
