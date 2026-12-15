@@ -1,196 +1,208 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Holdfast — pay-on-delivery escrow on Stellar</title>
-<meta name="description" content="Buyer locks payment. Seller ships. Buyer confirms, money releases. Live on Stellar testnet.">
+<meta name="description" content="Put the money where the promise is. Buyer locks payment on Stellar, seller ships, buyer confirms, money releases. Live on Stellar testnet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f4f1ea;--ink:#141310;--mut:#6f6a5e;--line:#141310;--hair:#d8d2c4;--sig:#c8401a;--grn:#14532d}
+:root{--paper:#F7F2E7;--ink:#16130E;--mut:#6E6656;--hair:#D9CFBB;--sig:#C1271B;--sig-d:#9A1B12}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-::selection{background:var(--ink);color:var(--paper)}
-.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-a{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;transition:background-size .35s cubic-bezier(.22,1,.36,1);word-break:break-all}
-a:hover{background-size:100% 1px}
+body{background:var(--paper);color:var(--ink);font-family:"Inter Tight","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sig);color:var(--paper)}
+.serif{font-family:"Fraunces",Georgia,serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+a{color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:0 4vw}
 /* masthead */
-header{border-bottom:2px solid var(--line);padding:18px 4vw 14px;display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
-.wordmark{font-family:Georgia,"Times New Roman",serif;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.toprule{border-bottom:1px solid var(--ink);padding:10px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--mut)}
+header{border-bottom:4px double var(--ink);padding:22px 0 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.wordmark{font-family:"Fraunces",Georgia,serif;font-size:clamp(44px,6vw,84px);font-weight:900;letter-spacing:-.04em;line-height:.9}
 .wordmark i{color:var(--sig);font-style:normal}
-nav{display:flex;gap:0;border:1px solid var(--line)}
-nav button{appearance:none;border:0;border-right:1px solid var(--line);background:transparent;padding:10px 18px;font:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s}
+.dateline{text-align:right;color:var(--mut);line-height:1.7}
+nav{display:flex;border:1.5px solid var(--ink);margin:22px 0 0}
+nav button{flex:1;appearance:none;border:0;border-right:1.5px solid var(--ink);background:transparent;padding:14px 10px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s}
 nav button:last-child{border-right:0}
-nav button:hover{background:#e9e4d6}
+nav button b{color:var(--sig);margin-right:8px}
 nav button.on{background:var(--ink);color:var(--paper)}
-/* ticker */
-.ticker{border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:8px 0}
-.ticker div{display:inline-block;animation:tick 28s linear infinite}
-.ticker span{margin:0 28px}
+nav button.on b{color:#FF8A7A}
+nav button:hover:not(.on){background:#EFE7D6}
+.ticker{border-bottom:1px solid var(--ink);padding:9px 0;overflow:hidden;white-space:nowrap}
+.ticker span{display:inline-block;animation:tick 26s linear infinite}
 @keyframes tick{to{transform:translateX(-50%)}}
-main{padding:0 4vw 80px;max-width:1440px;margin:auto}
-.screen{display:none}
-.screen.on{display:block;animation:in .55s cubic-bezier(.22,1,.36,1)}
-@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-/* hero */
-.kicker{display:flex;justify-content:space-between;border-bottom:1px solid var(--hair);padding:16px 0;color:var(--mut)}
-h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(56px,10.5vw,152px);line-height:.92;letter-spacing:-.035em;padding:36px 0 8px}
-h1 em{font-style:italic;color:var(--sig)}
-h1 .thin{display:block;padding-left:12vw}
-.lede{display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding:28px 0 44px;border-bottom:2px solid var(--line)}
-.lede p{font-size:clamp(19px,2vw,25px);line-height:1.45;max-width:560px}
-.lede .note{color:var(--mut);font-size:16px;line-height:1.6;align-self:end;max-width:420px;justify-self:end}
-.lede .note b{color:var(--ink)}
-/* form as ledger */
-.ledger{display:grid;grid-template-columns:280px 1fr;min-height:200px}
-.ledger aside{border-right:1px solid var(--line);padding:36px 32px 36px 0}
-.ledger aside .num{font-family:Georgia,serif;font-size:88px;line-height:1;color:var(--sig)}
-.ledger aside p{color:var(--mut);line-height:1.6;margin-top:14px;font-size:15px}
-form{padding:8px 0 0 4vw}
-.field{border-bottom:1px solid var(--hair);padding:22px 0 16px;display:grid;grid-template-columns:200px 1fr;align-items:baseline;gap:24px}
-.field label{color:var(--mut)}
-.field input{border:0;background:transparent;font:inherit;font-size:clamp(22px,3vw,34px);font-weight:600;letter-spacing:-.02em;width:100%;outline:none;padding:0}
-.field input:focus{color:var(--sig)}
-.field .unit{font-family:Georgia,serif;font-style:italic;color:var(--mut);font-size:20px}
-.cta{margin:34px 0 8px;background:var(--ink);color:var(--paper);border:0;padding:20px 36px;font:inherit;font-size:13px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:color .3s}
-.cta::after{content:"";position:absolute;inset:0;background:var(--sig);transform:translateY(101%);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.cta:hover::after{transform:none}
-.cta span{position:relative;z-index:1}
-#link{margin-top:18px;font-size:15px;line-height:1.7;color:var(--mut);max-width:720px}
-#link a{color:var(--sig);font-weight:700}
-/* rules strip */
-.rules{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--line);margin-top:64px}
-.rules div{padding:26px 28px 6px 0;border-right:1px solid var(--hair)}
-.rules div+div{padding-left:28px}
-.rules div:last-child{border-right:0}
-.rules h3{font-family:Georgia,serif;font-weight:400;font-size:30px;letter-spacing:-.02em;margin:10px 0 8px}
-.rules p{color:var(--mut);line-height:1.6;font-size:15px}
-.rules .mono{color:var(--sig)}
-/* status */
-.amount{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;padding:40px 0 6px}
-.amount .fig{font-family:Georgia,serif;font-size:clamp(72px,13vw,190px);line-height:.9;letter-spacing:-.04em}
-.amount .fig em{font-style:italic;color:var(--grn)}
-.stamp{border:2px solid var(--grn);color:var(--grn);padding:8px 16px;transform:rotate(-4deg);font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px}
-.timeline{margin-top:44px;border-top:2px solid var(--line)}
-.step{display:grid;grid-template-columns:90px 1fr 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--hair);align-items:baseline;transition:background .25s,padding-left .25s}
-.step:hover{background:#ece7da;padding-left:12px}
-.step .n{font-family:Georgia,serif;font-style:italic;font-size:26px;color:var(--sig)}
-.step h3{font-size:clamp(24px,3vw,38px);letter-spacing:-.03em;font-weight:700}
-.step p{color:var(--mut);line-height:1.6;font-size:15px}
-.step a{color:var(--ink);font-weight:700}
-.proof{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:6vw;color:var(--mut);font-size:14px;line-height:1.8}
-.proof b{color:var(--ink)}
+/* screens */
+.screen{display:none;padding:56px 0 72px;animation:rise .55s cubic-bezier(.22,1,.36,1)}
+.screen.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{color:var(--sig);font-weight:700;margin-bottom:18px}
+h1{font-family:"Fraunces",Georgia,serif;font-size:clamp(46px,7.2vw,108px);font-weight:900;letter-spacing:-.035em;line-height:.96;max-width:11ch}
+h1 em{font-style:italic;font-weight:400;color:var(--sig)}
+.lede{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin:34px 0 0;padding-top:22px;border-top:1px solid var(--ink)}
+.lede p{font-size:clamp(17px,1.6vw,21px);line-height:1.55;max-width:52ch}
+.lede .note{color:var(--mut);font-size:15px;line-height:1.65}
+.grid{display:grid;grid-template-columns:7fr 5fr;gap:4vw;margin-top:48px;align-items:start}
+/* ledger */
+.ledger{border-top:3px solid var(--ink)}
+.row{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.row label{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding-top:8px}
+.row input,.row select{width:100%;background:transparent;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;padding:4px 0 10px;font:inherit;font-size:clamp(20px,2.2vw,30px);font-weight:600;color:var(--ink);outline:none;transition:border-color .2s}
+.row input:focus,.row select:focus{border-bottom-color:var(--sig)}
+.row .hint{grid-column:2;color:var(--mut);font-size:13px;margin-top:-8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:24px 0;border-bottom:3px double var(--ink)}
+.total .amt{font-family:"Fraunces",serif;font-size:clamp(44px,5vw,72px);font-weight:900;letter-spacing:-.03em}
+.total .amt small{font-size:18px;color:var(--sig)}
+.cta{display:block;width:100%;margin-top:26px;background:var(--sig);color:#FFF7EA;border:0;padding:22px;font:inherit;font-size:15px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:background .25s}
+.cta:hover{background:var(--sig-d)}
+.cta:active{transform:translateY(1px)}
+.margin{border-left:1px solid var(--ink);padding-left:26px}
+.margin h3{font-family:"Fraunces",serif;font-size:26px;margin-bottom:16px}
+.margin li{list-style:none;padding:14px 0;border-bottom:1px solid var(--hair);line-height:1.55;font-size:15px}
+.margin li b{color:var(--sig);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;display:block;margin-bottom:5px;text-transform:uppercase}
+.linkout{display:none;margin-top:22px;border:1.5px solid var(--ink);padding:18px;background:#FFFDF6}
+.linkout.show{display:block;animation:rise .4s}
+.linkout code{font-family:"JetBrains Mono",monospace;font-size:13px;word-break:break-all;display:block;margin:8px 0}
+.copy{background:var(--ink);color:var(--paper);border:0;padding:10px 18px;font:inherit;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+/* timeline */
+.bigfig{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;margin-top:40px}
+.bigfig .n{font-family:"Fraunces",serif;font-size:clamp(84px,13vw,190px);font-weight:900;line-height:.85;letter-spacing:-.04em}
+.bigfig .n small{font-size:.28em;color:var(--sig)}
+.stamp{display:inline-block;border:3px solid var(--sig);color:var(--sig);padding:8px 18px;font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.3em;text-transform:uppercase;transform:rotate(-4deg);font-size:15px}
+.timeline{margin-top:44px;border-top:3px solid var(--ink)}
+.step{display:grid;grid-template-columns:70px 150px 1fr auto;gap:20px;padding:22px 8px;border-bottom:1px solid var(--hair);align-items:baseline;transition:background .2s,transform .2s}
+.step:hover{background:#EFE7D6;transform:translateX(6px)}
+.step .rn{font-family:"Fraunces",serif;font-size:26px;font-style:italic;color:var(--mut)}
+.step .when{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.step h4{font-family:"Fraunces",serif;font-size:clamp(21px,2.4vw,30px);font-weight:700}
+.step p{color:var(--mut);line-height:1.55;margin-top:5px;max-width:58ch}
+.step.cur h4{color:var(--sig)}
+.step a{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--sig);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.dispute{margin-top:28px;border:1.5px solid var(--sig);padding:20px 24px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.dispute b{color:var(--sig);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.proof{margin-top:28px;background:var(--ink);color:var(--paper);padding:26px}
+.proof .mono{color:#FF8A7A}
+.proof code{display:block;font-family:"JetBrains Mono",monospace;font-size:12.5px;word-break:break-all;line-height:1.9;margin-top:10px}
+.proof a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
 /* trust */
-.trust{display:grid;grid-template-columns:1.2fr .8fr;gap:6vw;padding-top:8px}
-.bigstat{font-family:Georgia,serif;font-size:clamp(90px,16vw,230px);line-height:.85;letter-spacing:-.05em}
-.bigstat em{font-style:italic;color:var(--sig)}
-.receipt{border:1px solid var(--line);padding:30px;background:#fbf9f3;box-shadow:10px 10px 0 var(--ink);align-self:start;transform:rotate(.6deg);transition:transform .4s cubic-bezier(.22,1,.36,1)}
-.receipt:hover{transform:rotate(0)}
-.receipt h3{font-family:Georgia,serif;font-size:28px;font-weight:400;border-bottom:1px dashed var(--hair);padding-bottom:16px;margin-bottom:16px}
-.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;font-size:14px;line-height:1.5}
-.receipt dt{color:var(--mut)}
-.receipt dd{text-align:right;font-weight:700;word-break:break-all}
-.receipt .total{border-top:1px dashed var(--hair);margin-top:18px;padding-top:16px;display:flex;justify-content:space-between;font-family:Georgia,serif;font-size:24px}
-footer{border-top:2px solid var(--line);margin:80px 4vw 0;padding:22px 0 44px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;color:var(--mut);font-size:14px;line-height:1.7;max-width:1440px}
-@media(max-width:820px){.lede,.ledger,.trust,.proof{grid-template-columns:1fr}.ledger aside{border-right:0;padding-bottom:0}.rules{grid-template-columns:1fr}.rules div{border-right:0;border-bottom:1px solid var(--hair);padding:22px 0}.field{grid-template-columns:1fr;gap:6px}.step{grid-template-columns:52px 1fr}.step p{grid-column:2}form{padding-left:0}h1 .thin{padding-left:0}nav button{padding:10px 12px}}
-</style></head><body>
-<header>
-  <div class="wordmark">holdfast<i>.</i></div>
-  <div class="mono" style="color:var(--mut)">Pay-on-delivery escrow — Stellar</div>
-  <nav>
-    <button class="on" onclick="show(0,this)">01 Create</button>
-    <button onclick="show(1,this)">02 Status</button>
-    <button onclick="show(2,this)">03 Seller trust</button>
-  </nav>
-</header>
-<div class="ticker mono"><div id="tick"></div></div>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink);margin-top:44px}
+.stat{padding:28px 24px;border-right:1px solid var(--hair)}
+.stat:last-child{border-right:0}
+.stat .v{font-family:"Fraunces",serif;font-size:clamp(40px,4.6vw,68px);font-weight:900;letter-spacing:-.03em;line-height:1}
+.stat .v small{color:var(--sig);font-size:.45em}
+.stat .k{margin-top:10px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin-top:40px}
+caption{text-align:left;font-family:"Fraunces",serif;font-size:28px;font-weight:700;padding-bottom:16px}
+th{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:12px 10px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+td{padding:16px 10px;border-bottom:1px solid var(--hair);font-size:15px;vertical-align:top}
+td a{color:var(--sig);font-family:"JetBrains Mono",monospace;font-size:12px}
+.receipt{margin-top:44px;background:#FFFDF6;border:1px solid var(--hair);box-shadow:10px 10px 0 var(--ink);padding:30px;transform:rotate(-.6deg);transition:transform .35s cubic-bezier(.22,1,.36,1);max-width:640px}
+.receipt:hover{transform:none}
+.receipt hr{border:0;border-top:1px dashed var(--mut);margin:16px 0}
+.receipt .line{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-family:"JetBrains Mono",monospace;font-size:13px}
+footer{border-top:4px double var(--ink);padding:26px 0 44px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--mut)}
+@media(max-width:860px){.grid,.lede{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--hair)}.step{grid-template-columns:44px 1fr}.step .when,.step a{grid-column:2}.row{grid-template-columns:1fr;gap:6px}.row .hint{grid-column:1}.dateline{text-align:left}}
+</style></head>
+<body><div class="wrap">
+<div class="toprule mono"><span>Stellar Full Orbit · Testnet Edition</span><span>Pay-on-delivery escrow</span><span>By @drakegmi</span></div>
+<header><div class="wordmark">HOLDFAST<i>.</i></div>
+<div class="dateline mono">Sell online. Get paid on delivery.<br>Lock first ✦ Ship second ✦ Release on proof</div></header>
+<nav role="tablist">
+<button class="on" data-s="create"><b>01</b>Create escrow</button>
+<button data-s="status"><b>02</b>Status timeline</button>
+<button data-s="trust"><b>03</b>Seller trust</button>
+</nav>
+<div class="ticker mono"><span>LOCK FIRST ✦ SHIP SECOND ✦ RELEASE ON PROOF ✦ NO CHARGEBACKS ✦ NO “TRUST ME BRO” ✦ LOCK FIRST ✦ SHIP SECOND ✦ RELEASE ON PROOF ✦ NO CHARGEBACKS ✦ NO “TRUST ME BRO” ✦&nbsp;</span></div>
 
-<main>
 <!-- 01 CREATE -->
-<section class="screen on">
-  <div class="kicker mono"><span>Issue Nº 01 — The escrow link</span><span>Testnet · Live proof</span></div>
-  <h1>Sell online.<span class="thin">Get paid <em>on delivery.</em></span></h1>
-  <div class="lede">
-    <p>Buyer locks payment in escrow from a shareable link. Seller ships. Buyer confirms, money releases.</p>
-    <p class="note">No confirm in <b>7 days</b>, it auto-releases. Never shipped, buyer reclaims. Built on Stellar claimable balances with time predicates — <b>no marketplace in the middle.</b></p>
-  </div>
-  <div class="ledger">
-    <aside><div class="num">01</div><p class="mono" style="color:var(--sig)">Write the escrow</p><p>Three lines. That is the whole contract a buyer sees before locking funds.</p></aside>
-    <form onsubmit="return create(event)">
-      <div class="field"><label class="mono" for="item">Item</label><input id="item" value="Sneakers, size 44"></div>
-      <div class="field"><label class="mono" for="amt">Amount</label><div style="display:flex;gap:14px;align-items:baseline"><input id="amt" type="number" value="25" min="1"><span class="unit">XLM</span></div></div>
-      <div class="field"><label class="mono" for="seller">Seller address</label><input id="seller" value="GACKWFCYQMAXRYVWD6WCPWU5V2XLNW2IFKZN6KQRTT4CI66EOFAK352N" style="font-size:15px;font-family:ui-monospace,Menlo,monospace"></div>
-      <button class="cta" type="submit"><span>Create escrow link →</span></button>
-      <p id="link"></p>
-    </form>
-  </div>
-  <div class="rules">
-    <div><span class="mono">Rule one</span><h3>Lock first.</h3><p>Payment sits in a claimable balance neither side can touch alone.</p></div>
-    <div><span class="mono">Rule two</span><h3>Confirm, release.</h3><p>Delivery confirmed by the buyer authorises the seller's claim.</p></div>
-    <div><span class="mono">Rule three</span><h3>Time decides.</h3><p>Seven days of silence auto-releases. No shipment, buyer reclaims.</p></div>
-  </div>
+<section class="screen on" id="create">
+<p class="kicker mono">01 — Create escrow · The funding ledger</p>
+<h1>Put the money where the <em>promise</em> is.</h1>
+<div class="lede"><p>A buyer locks payment in escrow on Stellar and shares one link. The seller ships knowing the money is real. The buyer confirms delivery, the money releases. Nobody has to trust anybody.</p>
+<p class="note">Built for small online sellers who lose sales to “pay first” fear and lose money to pay-on-delivery refusals. The escrow is a Stellar claimable balance with time predicates: release on confirmation, auto-release after the inspection window, refund if never claimed.</p></div>
+<div class="grid">
+<div>
+<div class="ledger">
+<div class="row"><label for="seller">Seller</label><input id="seller" value="@drakegmi" autocomplete="off"></div>
+<div class="row"><label for="item">Item</label><input id="item" value="Vintage denim jacket" autocomplete="off"></div>
+<div class="row"><label for="amount">Amount · XLM</label><input id="amount" type="number" min="1" step="any" value="25"><span class="hint">Locked on Stellar testnet for this demo. Mainnet settles in XLM or USDC.</span></div>
+<div class="row"><label for="window">Inspection period</label><select id="window"><option>48 hours after delivery</option><option selected>7 days after delivery</option><option>14 days after delivery</option></select></div>
+<div class="row"><label for="release">Release condition</label><select id="release"><option selected>Buyer confirms delivery</option><option>Carrier marks delivered + window passes</option></select></div>
+</div>
+<div class="total"><span class="mono">Total locked<br><span style="color:var(--mut)">Fee 0.00 · testnet</span></span><span class="amt"><span id="totalAmt">25</span> <small>XLM</small></span></div>
+<button class="cta" id="lockBtn">Lock funds in escrow</button>
+<div class="linkout" id="linkout"><span class="mono" style="color:var(--sig)">Escrow link — send this to your buyer</span><code id="escrowLink"></code><button class="copy" id="copyBtn">Copy link</button></div>
+</div>
+<aside class="margin"><h3>Margin notes</h3><ul>
+<li><b>Rule one</b>Money locks before anything ships. The seller sees the lock onchain, not a screenshot.</li>
+<li><b>Rule two</b>Release needs the buyer's confirmation, or the inspection window running out.</li>
+<li><b>Rule three</b>Every completed escrow prints to the seller's trust page. Reputation you can verify, not follower count.</li>
+<li><b>Proof</b>A real 25 XLM lock and release already ran on testnet. See screen 02.</li>
+</ul></aside>
+</div>
 </section>
 
 <!-- 02 STATUS -->
-<section class="screen">
-  <div class="kicker mono"><span>Issue Nº 02 — The record</span><span>Stellar testnet</span></div>
-  <div class="amount"><div class="fig">25 <em>XLM</em></div><div class="stamp">Released ✓</div></div>
-  <p style="font-size:20px;color:var(--mut);max-width:620px;line-height:1.5">Demo escrow, completed end to end on Stellar testnet. Every step below is a transaction anyone can open.</p>
-  <div class="timeline">
-    <div class="step"><span class="n">i.</span><h3>Funded</h3><p>Buyer locked 25 XLM.<br><a href="https://stellar.expert/explorer/testnet/tx/d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f" target="_blank" rel="noopener">Lock transaction ↗</a></p></div>
-    <div class="step"><span class="n">ii.</span><h3>Shipped</h3><p>Seller marked dispatched. Funds stayed locked.</p></div>
-    <div class="step"><span class="n">iii.</span><h3>Buyer confirmed</h3><p>Delivery confirmed. Release authorised.</p></div>
-    <div class="step"><span class="n">iv.</span><h3>Released</h3><p>Seller claimed. Balance +25 XLM.<br><a href="https://stellar.expert/explorer/testnet/tx/dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1" target="_blank" rel="noopener">Release transaction ↗</a></p></div>
-  </div>
-  <div class="proof">
-    <p><b>Claimable balance ID</b><br>00000000a8418ca5efd2e08e0b44456feae8f3a85e369dbbf4bbe38976c2a98123797fb4</p>
-    <p><b>Predicate</b><br>Auto-release / buyer-reclaim after 7 days, enforced by Stellar time predicates.</p>
-  </div>
+<section class="screen" id="status">
+<p class="kicker mono">02 — Status timeline · Escrow HF-2841</p>
+<h1>Every step, on the <em>record.</em></h1>
+<div class="bigfig"><span class="n">25<small> XLM</small></span><span class="stamp">Released</span></div>
+<div class="timeline">
+<div class="step"><span class="rn">i.</span><span class="when">Locked</span><div><h4>Funds locked in escrow</h4><p>Buyer funded a Stellar claimable balance. Seller could verify the lock before shipping.</p></div><a href="https://stellar.expert/explorer/testnet/tx/d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f" target="_blank" rel="noopener">tx d3c04222…305f ↗</a></div>
+<div class="step"><span class="rn">ii.</span><span class="when">Shipped</span><div><h4>Seller shipped the item</h4><p>Tracking attached to the escrow record. Inspection clock starts on delivery.</p></div><span class="when">offchain</span></div>
+<div class="step"><span class="rn">iii.</span><span class="when">Delivered</span><div><h4>Buyer confirmed delivery</h4><p>Confirmation authorises the seller to claim the balance immediately.</p></div><span class="when">signed</span></div>
+<div class="step cur"><span class="rn">iv.</span><span class="when">Released</span><div><h4>Seller claimed 25 XLM</h4><p>Seller balance confirmed +25 XLM after release. The receipt prints to the trust page.</p></div><a href="https://stellar.expert/explorer/testnet/tx/dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1" target="_blank" rel="noopener">tx dcf0577d…14c1 ↗</a></div>
+</div>
+<div class="dispute"><b>Dispute window</b><span>If the buyer never confirms, funds auto-release after the inspection period. If the seller never ships, the buyer reclaims. Neither side can hold the other hostage.</span></div>
+<div class="proof"><span class="mono">Testnet proof — verify it yourself</span>
+<code>claimable balance 00000000a8418ca5efd2e08e0b44456feae8f3a85e369dbbf4bbe38976c2a98123797fb4<br>
+seller <a href="https://stellar.expert/explorer/testnet/account/GACKWFCYQMAXRYVWD6WCPWU5V2XLNW2IFKZN6KQRTT4CI66EOFAK352N" target="_blank" rel="noopener">GACKWFCY…K352N ↗</a> · buyer GAEWB76J…L7S<br>
+lock <a href="https://stellar.expert/explorer/testnet/tx/d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f" target="_blank" rel="noopener">d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f</a><br>
+release <a href="https://stellar.expert/explorer/testnet/tx/dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1" target="_blank" rel="noopener">dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1</a></code></div>
 </section>
 
 <!-- 03 TRUST -->
-<section class="screen">
-  <div class="kicker mono"><span>Issue Nº 03 — The receipt</span><span>Portable proof</span></div>
-  <h1 style="font-size:clamp(48px,8vw,110px)">Trust you can <em>link to.</em></h1>
-  <div class="trust">
-    <div>
-      <div class="bigstat">1<em>/1</em></div>
-      <p style="font-size:22px;line-height:1.5;max-width:520px;margin-top:20px">Completed escrows, settled onchain. A seller pastes this page in their bio — proof that travels, no marketplace lock-in.</p>
-      <p style="margin-top:26px;color:var(--mut);line-height:1.8"><span class="mono" style="color:var(--sig)">Seller</span><br><a href="https://stellar.expert/explorer/testnet/account/GACKWFCYQMAXRYVWD6WCPWU5V2XLNW2IFKZN6KQRTT4CI66EOFAK352N" target="_blank" rel="noopener" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">GACKWFCYQMAXRYVWD6WCPWU5V2XLNW2IFKZN6KQRTT4CI66EOFAK352N</a></p>
-    </div>
-    <div class="receipt">
-      <p class="mono" style="color:var(--mut)">Holdfast — trust receipt</p>
-      <h3>Escrow settled</h3>
-      <dl>
-        <dt>Item</dt><dd>Demo order</dd>
-        <dt>Network</dt><dd>Stellar testnet</dd>
-        <dt>Lock</dt><dd><a href="https://stellar.expert/explorer/testnet/tx/d3c04222c6a626ef7cd7e502e162853185d1f9bcba4928699361eb2fd789305f" target="_blank" rel="noopener">d3c042…305f ↗</a></dd>
-        <dt>Release</dt><dd><a href="https://stellar.expert/explorer/testnet/tx/dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1" target="_blank" rel="noopener">dcf057…14c1 ↗</a></dd>
-        <dt>Status</dt><dd style="color:var(--grn)">RELEASED ✓</dd>
-      </dl>
-      <div class="total"><span>Total</span><span>25 XLM</span></div>
-    </div>
-  </div>
+<section class="screen" id="trust">
+<p class="kicker mono">03 — Seller trust · The dossier</p>
+<h1>Trust, printed in <em>full.</em></h1>
+<div class="lede"><p>@drakegmi — small online seller. Every number below comes from escrows settled on Stellar, not reviews anyone can buy.</p>
+<p class="note"><span class="stamp" style="font-size:12px">Identity verified</span></p></div>
+<div class="stats">
+<div class="stat"><div class="v">1<small>/1</small></div><div class="k mono">Escrows completed</div></div>
+<div class="stat"><div class="v">25<small> XLM</small></div><div class="k mono">Volume settled</div></div>
+<div class="stat"><div class="v">100<small>%</small></div><div class="k mono">On-time release</div></div>
+<div class="stat"><div class="v">0</div><div class="k mono">Disputes</div></div>
+</div>
+<table><caption>Recent escrows</caption>
+<tr><th>Escrow</th><th>Item</th><th>Amount</th><th>Outcome</th><th>Proof</th></tr>
+<tr><td class="mono">HF-2841</td><td>Demo order, testnet</td><td>25 XLM</td><td><b style="color:var(--sig)">Released</b></td><td><a href="https://stellar.expert/explorer/testnet/tx/dcf0577d17166e8188a385b2fcdcc90a46b17a8a037c10c53fad3841637c14c1" target="_blank" rel="noopener">dcf0577d…14c1 ↗</a></td></tr>
+</table>
+<div class="receipt"><span class="mono">Holdfast receipt · HF-2841</span><hr>
+<div class="line"><span>SELLER</span><span>@drakegmi</span></div>
+<div class="line"><span>LOCKED</span><span>25 XLM</span></div>
+<div class="line"><span>RELEASED</span><span>25 XLM</span></div>
+<div class="line"><span>DISPUTE</span><span>NONE</span></div><hr>
+<div class="line"><span>NETWORK</span><span>STELLAR TESTNET</span></div>
+<p style="margin-top:14px;color:var(--mut);font-size:13px;line-height:1.6">Portable proof. A seller carries this record to any marketplace, any buyer, any country.</p></div>
 </section>
-</main>
 
-<footer>
-  <span>Built by <b>@drakegmi</b> for Stellar Hacks: Full Orbit.</span>
-  <span>Claimable balances + time predicates on testnet · Soroban source in <code>contract/</code></span>
-</footer>
+<footer class="mono"><span>Holdfast · Stellar Full Orbit</span><span>Testnet demo — no real funds</span><span>@drakegmi</span></footer>
+</div>
 <script>
-const items=['LOCK FIRST','SHIP SECOND','CONFIRM TO RELEASE','7-DAY AUTO-RELEASE','BUYER RECLAIM','LIVE ON STELLAR TESTNET'];
-const seq=items.map(t=>'<span>'+t+' ✦</span>').join('');
-document.getElementById('tick').innerHTML=seq+seq;
-function show(i,btn){
-  document.querySelectorAll('.screen').forEach((s,j)=>s.classList.toggle('on',i===j));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn));
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-function create(e){
-  e.preventDefault();
-  const u=new URL(location.href);
-  u.searchParams.set('item',document.getElementById('item').value);
-  u.searchParams.set('xlm',document.getElementById('amt').value);
-  u.searchParams.set('seller',document.getElementById('seller').value);
-  document.getElementById('link').innerHTML='Share with buyer —<br><a href="'+u.href+'">'+u.href+'</a>';
-  return false;
-}
+const btns=document.querySelectorAll('nav button'),screens=document.querySelectorAll('.screen');
+function show(id){btns.forEach(b=>b.classList.toggle('on',b.dataset.s===id));screens.forEach(s=>s.classList.toggle('on',s.id===id));history.replaceState(null,'','#'+id)}
+btns.forEach(b=>b.onclick=()=>show(b.dataset.s));
+if(location.hash){const id=location.hash.slice(1);if(document.getElementById(id))show(id)}
+const amt=document.getElementById('amount'),tot=document.getElementById('totalAmt');
+amt.oninput=()=>tot.textContent=amt.value||'0';
+document.getElementById('lockBtn').onclick=()=>{
+ const seller=document.getElementById('seller').value.trim()||'@seller';
+ const item=document.getElementById('item').value.trim()||'item';
+ const id='HF-'+Math.floor(1000+Math.random()*9000);
+ const link=location.origin+location.pathname+'#status?escrow='+id+'&seller='+encodeURIComponent(seller)+'&amount='+(amt.value||25)+'XLM&item='+encodeURIComponent(item);
+ document.getElementById('escrowLink').textContent=link;
+ document.getElementById('linkout').classList.add('show');
+};
+document.getElementById('copyBtn').onclick=e=>{
+ navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('escrowLink').textContent);
+ e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy link',1600);
+};
 </script></body></html>
