@@ -35,6 +35,9 @@ a{color:inherit}
 .pop-l{opacity:0;animation:popL .65s cubic-bezier(.22,1.4,.36,1) both;animation-delay:var(--d,0s)}
 .screen .pop{animation:none;opacity:1}
 .screen.on .pop{opacity:0;animation:pop .6s cubic-bezier(.22,1.4,.36,1) both;animation-delay:var(--d,0s)}
+.screen .pop-l{animation:none;opacity:1}
+.screen.on .pop-l{opacity:0;animation:popL .65s cubic-bezier(.22,1.4,.36,1) both;animation-delay:var(--d,0s)}
+#create .hero{padding-top:26px}
 
 /* ---- app bar ---- */
 .bar{position:sticky;top:0;z-index:60;background:rgba(6,6,11,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--hair)}
@@ -234,7 +237,8 @@ footer .f-logo i{color:var(--red);font-style:normal}
 </nav></div></div>
 
 <div class="wrap">
-<!-- HERO -->
+<!-- CREATE (hero + escrow board live only on this screen) -->
+<section class="screen on" id="create">
 <section class="hero">
 <div>
 <p class="kicker mono pop" style="--d:.05s">Pay-on-delivery escrow · Stellar</p>
@@ -269,8 +273,7 @@ footer .f-logo i{color:var(--red);font-style:normal}
 </div>
 </section>
 
-<!-- CREATE -->
-<section class="screen on" id="create"><div class="grid">
+<div class="grid">
 <div class="panel">
 <p class="kicker mono pop" style="--d:.02s">01 — Create escrow</p>
 <h2 class="pop" style="--d:.08s;margin-top:16px">Put the money where the <span class="red">promise</span> is.</h2>
